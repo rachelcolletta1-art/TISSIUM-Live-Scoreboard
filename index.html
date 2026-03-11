@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>🏁 TISSIUM Full Throttle 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Racing+Sans+One&family=Orbitron:wght@400;700;900&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --asphalt: #0d0d0f;
+    --track: #1a1a1f;
+    --grid: #222228;
+    --stripe: #2a2a32;
+    --red: #e8001a;
+    --gold: #f5c400;
+    --silver: #c0c0c8;
+    --bronze: #cd7f32;
+    --neon: #00e5ff;
+    --white: #f0f0f5;
+    --muted: #666680;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--asphalt);
+    color: var(--white);
+    font-family: 'Barlow Condensed', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated checkered header bg */
+  .header {
+    background: linear-gradient(135deg, #0d0d0f 25%, #1a1a1f 25%, #1a1a1f 50%, #0d0d0f 50%, #0d0d0f 75%, #1a1a1f 75%);
+    background-size: 20px 20px;
+    border-bottom: 3px solid var(--red);
+    padding: 16px 20px 14px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(232,0,26,0.08) 0%, transparent 100%);
+    pointer-events: none;
+  }
+
+  .flag-stripe {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    margin-bottom: 8px;
+  }
+  .flag-cell {
+    width: 18px; height: 18px;
+    display: inline-block;
+  }
+  .flag-cell:nth-child(odd) { background: #fff; }
+  .flag-cell:nth-child(even) { background: #000; }
+
+  .title {
+    font-family: 'Racing Sans One', cursive;
+    font-size: clamp(28px, 6vw, 52px);
+    color: var(--white);
+    text-shadow: 0 0 20px rgba(232,0,26,0.8), 2px 2px 0 var(--red);
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+
+  .subtitle {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(10px, 2vw, 13px);
+    color: var(--neon);
+    letter-spacing: 4px;
+    margin-top: 4px;
+    text-transform: uppercase;
+  }
+
+  /* Nav tabs */
+  .nav {
+    display: flex;
+    border-bottom: 2px solid var(--stripe);
+  }
+  .nav-btn {
+    flex: 1;
+    padding: 12px 8px;
+    background: var(--track);
+    color: var(--muted);
+    border: none;
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(9px, 2vw, 12px);
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    border-right: 1px solid var(--stripe);
+  }
+  .nav-btn:last-child { border-right: none; }
+  .nav-btn.active {
+    background: var(--grid);
+    color: var(--gold);
+    border-bottom: 3px solid var(--gold);
+  }
+  .nav-btn:hover:not(.active) { color: var(--white); background: var(--grid); }
+
+  /* Pages */
+  .page { display: none; padding: 16px; }
+  .page.active { display: block; }
+
+  /* ===== LEADERBOARD ===== */
+  .race-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--track);
+    border: 1px solid var(--stripe);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+  }
+  .status-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--red);
+    animation: pulse 1.2s infinite;
+    flex-shrink: 0;
+  }
+  @keyframes pulse {
+    0%,100% { opacity:1; transform:scale(1); }
+    50% { opacity:0.4; transform:scale(0.7); }
+  }
+  .status-text {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    color: var(--neon);
+    letter-spacing: 2px;
+  }
+  .lap-counter {
+    margin-left: auto;
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .driver-card {
+    background: var(--track);
+    border: 1px solid var(--stripe);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+    position: relative;
+  }
+  .driver-card:hover { transform: translateX(3px); }
+  .driver-card.pos-1 { border-color: var(--gold); box-shadow: 0 0 15px rgba(245,196,0,0.25); }
+  .driver-card.pos-2 { border-color: var(--silver); }
+  .driver-card.pos-3 { border-color: var(--bronze); }
+
+  .card-inner {
+    display: flex;
+    align-items: center;
+    padding: 12px 14px;
+    gap: 12px;
+  }
+
+  .position-badge {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: clamp(20px, 4vw, 32px);
+    width: 40px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .pos-1 .position-badge { color: var(--gold); }
+  .pos-2 .position-badge { color: var(--silver); }
+  .pos-3 .position-badge { color: var(--bronze); }
+  .pos-4 .position-badge, .pos-5 .position-badge { color: var(--muted); }
+
+  .car-icon {
+    font-size: clamp(22px, 4vw, 32px);
+    flex-shrink: 0;
+  }
+
+  .driver-info { flex: 1; min-width: 0; }
+  .driver-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: clamp(18px, 4vw, 26px);
+    letter-spacing: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .driver-tag {
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+
+  .score-section { text-align: right; flex-shrink: 0; }
+  .score-value {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: clamp(24px, 5vw, 38px);
+    line-height: 1;
+  }
+  .pos-1 .score-value { color: var(--gold); }
+  .pos-2 .score-value { color: var(--silver); }
+  .pos-3 .score-value { color: var(--bronze); }
+  .pos-4 .score-value, .pos-5 .score-value { color: var(--neon); }
+
+  .score-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* Progress bar race track */
+  .track-bar {
+    height: 6px;
+    background: var(--grid);
+    border-radius: 0 0 10px 10px;
+    overflow: hidden;
+    position: relative;
+  }
+  .track-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    position: relative;
+  }
+  .pos-1 .track-fill { background: linear-gradient(90deg, var(--gold), #fff7a0); }
+  .pos-2 .track-fill { background: linear-gradient(90deg, var(--silver), #e8e8ff); }
+  .pos-3 .track-fill { background: linear-gradient(90deg, var(--bronze), #f5c08a); }
+  .pos-4 .track-fill { background: linear-gradient(90deg, var(--neon), #80f0ff); }
+  .pos-5 .track-fill { background: linear-gradient(90deg, #aa44ff, #d0a0ff); }
+
+  /* Gap indicator */
+  .gap-badge {
+    font-family: 'Orbitron', monospace;
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.08);
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-top: 3px;
+    display: inline-block;
+  }
+
+  /* ===== CHALLENGES ===== */
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    color: var(--gold);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::before {
+    content: '';
+    width: 3px; height: 14px;
+    background: var(--red);
+    border-radius: 2px;
+  }
+
+  .challenge-card {
+    background: var(--track);
+    border: 1px solid var(--stripe);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .challenge-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .challenge-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 1px;
+  }
+  .challenge-pts {
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    color: var(--gold);
+    background: rgba(245,196,0,0.12);
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid rgba(245,196,0,0.3);
+  }
+
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .score-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .cell-name {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .cell-input {
+    width: 100%;
+    background: var(--grid);
+    border: 1px solid var(--stripe);
+    border-radius: 6px;
+    color: var(--white);
+    font-family: 'Orbitron', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+    padding: 8px 4px;
+    -moz-appearance: textfield;
+    transition: border-color 0.2s;
+  }
+  .cell-input::-webkit-outer-spin-button,
+  .cell-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .cell-input:focus {
+    outline: none;
+    border-color: var(--neon);
+    background: #1e1e28;
+  }
+
+  /* Stepper buttons */
+  .stepper { display: flex; gap: 3px; width: 100%; }
+  .step-btn {
+    flex: 1;
+    background: var(--grid);
+    border: 1px solid var(--stripe);
+    border-radius: 5px;
+    color: var(--white);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 6px 0;
+    transition: background 0.15s, color 0.15s;
+    line-height: 1;
+  }
+  .step-btn:hover { background: var(--stripe); }
+  .step-btn.minus:hover { color: var(--red); border-color: var(--red); }
+  .step-btn.plus:hover { color: var(--neon); border-color: var(--neon); }
+
+  /* Apply button */
+  .apply-btn {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+    background: linear-gradient(135deg, var(--red), #a0001a);
+    border: none;
+    border-radius: 8px;
+    color: var(--white);
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .apply-btn:hover { opacity: 0.9; }
+  .apply-btn:active { transform: scale(0.98); }
+
+  /* ===== ADMIN PANEL ===== */
+  .admin-section { margin-bottom: 20px; }
+
+  .rep-admin-card {
+    background: var(--track);
+    border: 1px solid var(--stripe);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .rep-car { font-size: 24px; }
+  .rep-admin-name {
+    flex: 1;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: 1px;
+  }
+  .rep-score-display {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 28px;
+    color: var(--neon);
+    min-width: 60px;
+    text-align: right;
+  }
+  .adjust-btns { display: flex; gap: 6px; }
+  .adj-btn {
+    background: var(--grid);
+    border: 1px solid var(--stripe);
+    border-radius: 6px;
+    color: var(--white);
+    font-size: 18px;
+    font-weight: 900;
+    width: 38px; height: 38px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .adj-btn.minus { }
+  .adj-btn.minus:hover { background: rgba(232,0,26,0.3); border-color: var(--red); color: var(--red); }
+  .adj-btn.plus { }
+  .adj-btn.plus:hover { background: rgba(0,229,255,0.15); border-color: var(--neon); color: var(--neon); }
+
+  .reset-btn {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    background: transparent;
+    border: 2px solid var(--red);
+    border-radius: 8px;
+    color: var(--red);
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    margin-top: 6px;
+  }
+  .reset-btn:hover { background: rgba(232,0,26,0.1); }
+
+  /* Toast notification */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--grid);
+    border: 1px solid var(--neon);
+    border-radius: 30px;
+    padding: 10px 24px;
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    color: var(--neon);
+    letter-spacing: 2px;
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 999;
+    white-space: nowrap;
+    box-shadow: 0 0 20px rgba(0,229,255,0.3);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Confetti overlay for 1st place change */
+  .confetti-wrap {
+    position: fixed; inset: 0; pointer-events: none; z-index: 998; overflow: hidden;
+  }
+  .confetti-piece {
+    position: absolute;
+    top: -10px;
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    animation: fall linear forwards;
+  }
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 400px) {
+    .score-grid { grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .cell-input { font-size: 14px; padding: 6px 2px; }
+    .step-btn { font-size: 14px; }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--asphalt); }
+  ::-webkit-scrollbar-thumb { background: var(--stripe); border-radius: 4px; }
+
+  /* Live refresh indicator */
+  .refresh-ring {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #00cc44;
+    animation: pulse 1.8s infinite;
+  }
+  .refresh-text {
+    font-family: 'Orbitron', monospace;
+    font-size: 9px;
+    color: #00cc44;
+    letter-spacing: 2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="flag-stripe" id="flagStripe"></div>
+  <div class="title">🏎️ TISSIUM FULL THROTTLE</div>
+  <div class="subtitle">⚡ 2026 Leader Board ⚡</div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="showPage('leaderboard')">🏁 STANDINGS</button>
+  <button class="nav-btn" onclick="showPage('challenges')">🎯 CHALLENGES</button>
+  <button class="nav-btn" onclick="showPage('admin')">🔧 ADMIN</button>
+</div>
+
+<!-- LEADERBOARD PAGE -->
+<div class="page active" id="page-leaderboard">
+  <div class="race-status">
+    <div class="status-dot"></div>
+    <div class="status-text">RACE IN PROGRESS</div>
+    <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
+      <div class="refresh-ring"></div>
+      <div class="refresh-text">LIVE</div>
+    </div>
+  </div>
+  <div id="leaderboard"></div>
+</div>
+
+<!-- CHALLENGES PAGE -->
+<div class="page" id="page-challenges">
+  <div class="section-title">Score by Challenge</div>
+  <div id="challenges-container"></div>
+</div>
+
+<!-- ADMIN PAGE -->
+<div class="page" id="page-admin">
+  <div class="section-title">Pit Stop Controls</div>
+  <div class="admin-section" id="admin-reps"></div>
+  <button class="reset-btn" onclick="resetAll()">🚨 RESET ALL SCORES TO ZERO</button>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="confetti-wrap" id="confetti"></div>
+
+<script>
+// ============================================================
+// DATA MODEL
+// ============================================================
+const REPS = [
+  { id: 'matt',   name: 'Matt',   car: '🏎️', color: '#e8001a' },
+  { id: 'lindsey',name: 'Lindsey',car: '🚗', color: '#f5c400' },
+  { id: 'kim',    name: 'Kim',    car: '🏁', color: '#00e5ff' },
+  { id: 'tim',    name: 'Tim',    car: '⚡',  color: '#aa44ff' },
+  { id: 'ed',     name: 'Ed',     car: '🔥',  color: '#00cc44' },
+];
+
+const CHALLENGES = [
+  { id: 'c1', name: 'Scavenger Hunt',     pts: 'Max 175 pts' },
+  { id: 'c2', name: 'Full Throttle Trivia', pts: 'Max 350 pts' },
+  { id: 'c3', name: 'TISSIUM Grand Prix', pts: 'Max 270 pts' },
+  { id: 'c4', name: 'Championship Round', pts: 'Max 40 pts'  },
+];
+
+const CHALLENGE_MAX = { c1: 175, c2: 350, c3: 270, c4: 40 };
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  // Default state
+  const state = { scores: {}, challenge: {} };
+  REPS.forEach(r => {
+    state.scores[r.id] = 0;
+    state.challenge[r.id] = {};
+    CHALLENGES.forEach(c => { state.challenge[r.id][c.id] = 0; });
+  });
+  return state;
+}
+
+function saveState(state) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+function recalcTotals(state) {
+  REPS.forEach(r => {
+    let total = 0;
+    CHALLENGES.forEach(c => { total += (state.challenge[r.id][c.id] || 0); });
+    state.scores[r.id] = total;
+  });
+}
+
+let state = loadState();
+let prevLeader = getLeader();
+
+function getLeader() {
+  let best = null, bestScore = -1;
+  REPS.forEach(r => { if((state.scores[r.id]||0) > bestScore){ bestScore = state.scores[r.id]||0; best = r.id; }});
+  return best;
+}
+
+// ============================================================
+// RENDER LEADERBOARD
+// ============================================================
+function renderLeaderboard() {
+  const sorted = [...REPS].sort((a,b) => (state.scores[b.id]||0) - (state.scores[a.id]||0));
+  const maxScore = Math.max(...sorted.map(r => state.scores[r.id]||0), 1);
+  const medals = ['🥇','🥈','🥉','4','5'];
+
+  let html = '';
+  sorted.forEach((rep, i) => {
+    const score = state.scores[rep.id] || 0;
+    const pct = Math.max(3, Math.round((score / maxScore) * 100));
+    const gap = i === 0 ? 'LEADER' : `GAP: -${(state.scores[sorted[0].id]||0) - score}`;
+    html += `
+    <div class="driver-card pos-${i+1}">
+      <div class="card-inner">
+        <div class="position-badge">${i === 0 ? medals[0] : i === 1 ? medals[1] : i === 2 ? medals[2] : i+1}</div>
+        <div class="car-icon">${rep.car}</div>
+        <div class="driver-info">
+          <div class="driver-name">${rep.name.toUpperCase()}</div>
+          <span class="gap-badge">${gap}</span>
+        </div>
+        <div class="score-section">
+          <div class="score-value">${score}</div>
+          <div class="score-label">PTS</div>
+        </div>
+      </div>
+      <div class="track-bar"><div class="track-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  });
+  document.getElementById('leaderboard').innerHTML = html;
+}
+
+// ============================================================
+// RENDER CHALLENGES
+// ============================================================
+function renderChallenges() {
+  let html = '';
+  CHALLENGES.forEach(ch => {
+    const inputs = REPS.map(r => `
+      <div class="score-cell">
+        <div class="cell-name">${r.name.substring(0,3).toUpperCase()}</div>
+        <input class="cell-input" type="number" min="0" value="${state.challenge[r.id][ch.id]||0}"
+          id="inp_${r.id}_${ch.id}" oninput="updateChallengeInput('${r.id}','${ch.id}',this.value)">
+        <div class="stepper">
+          <button class="step-btn minus" ontouchstart="stepScore('${r.id}','${ch.id}',-1)" onclick="stepScore('${r.id}','${ch.id}',-1)">−</button>
+          <button class="step-btn plus"  ontouchstart="stepScore('${r.id}','${ch.id}',1)"  onclick="stepScore('${r.id}','${ch.id}',1)">+</button>
+        </div>
+      </div>`).join('');
+    html += `
+    <div class="challenge-card">
+      <div class="challenge-header">
+        <div class="challenge-name">${ch.name}</div>
+        <div class="challenge-pts">${ch.pts}</div>
+      </div>
+      <div class="score-grid">${inputs}</div>
+      <button class="apply-btn" onclick="applyChallenge('${ch.id}')">✓ APPLY SCORES</button>
+    </div>`;
+  });
+  document.getElementById('challenges-container').innerHTML = html;
+}
+
+function updateChallengeInput(repId, chalId, val) {
+  const n = parseInt(val) || 0;
+  const max = CHALLENGE_MAX[chalId] || 9999;
+  state.challenge[repId][chalId] = Math.min(max, Math.max(0, n));
+}
+
+function stepScore(repId, chalId, delta) {
+  const max = CHALLENGE_MAX[chalId] || 9999;
+  state.challenge[repId][chalId] = Math.min(max, Math.max(0, (state.challenge[repId][chalId]||0) + delta));
+  const inp = document.getElementById(`inp_${repId}_${chalId}`);
+  if (inp) inp.value = state.challenge[repId][chalId];
+}
+
+function applyChallenge(chalId) {
+  const max = CHALLENGE_MAX[chalId] || 9999;
+  REPS.forEach(r => {
+    const inp = document.getElementById(`inp_${r.id}_${chalId}`);
+    if (inp) state.challenge[r.id][chalId] = Math.min(max, Math.max(0, parseInt(inp.value)||0));
+  });
+  recalcTotals(state);
+  saveState(state);
+  renderLeaderboard();
+  renderAdmin();
+  checkLeaderChange();
+  showToast('🏁 SCORES UPDATED!');
+}
+
+// ============================================================
+// RENDER ADMIN
+// ============================================================
+function renderAdmin() {
+  const sorted = [...REPS].sort((a,b) => (state.scores[b.id]||0) - (state.scores[a.id]||0));
+  let html = '';
+  sorted.forEach(rep => {
+    html += `
+    <div class="rep-admin-card">
+      <div class="rep-car">${rep.car}</div>
+      <div class="rep-admin-name">${rep.name.toUpperCase()}</div>
+      <div class="adjust-btns">
+        <button class="adj-btn minus" onclick="quickAdj('${rep.id}',-5)">-5</button>
+        <button class="adj-btn minus" onclick="quickAdj('${rep.id}',-1)">-1</button>
+        <button class="adj-btn plus" onclick="quickAdj('${rep.id}',1)">+1</button>
+        <button class="adj-btn plus" onclick="quickAdj('${rep.id}',5)">+5</button>
+        <button class="adj-btn plus" onclick="quickAdj('${rep.id}',10)">+10</button>
+      </div>
+      <div class="rep-score-display">${state.scores[rep.id]||0}</div>
+    </div>`;
+  });
+  document.getElementById('admin-reps').innerHTML = html;
+}
+
+function quickAdj(repId, delta) {
+  state.scores[repId] = Math.max(0, (state.scores[repId]||0) + delta);
+  // Sync to challenge totals by adding to a "bonus" bucket
+  // We'll just save direct score adjustments too
+  saveState(state);
+  renderLeaderboard();
+  renderAdmin();
+  checkLeaderChange();
+  showToast(`${delta > 0 ? '+' : ''}${delta} PTS`);
+}
+
+function resetAll() {
+  if (!confirm('Reset ALL scores to zero? This cannot be undone.')) return;
+  REPS.forEach(r => {
+    state.scores[r.id] = 0;
+    CHALLENGES.forEach(c => { state.challenge[r.id][c.id] = 0; });
+  });
+  saveState(state);
+  renderAll();
+  showToast('🔄 RACE RESET');
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.target.classList.add('active');
+  if (id === 'challenges') renderChallenges();
+  if (id === 'admin') renderAdmin();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function checkLeaderChange() {
+  const newLeader = getLeader();
+  if (newLeader !== prevLeader) {
+    prevLeader = newLeader;
+    launchConfetti();
+  }
+}
+
+function launchConfetti() {
+  const wrap = document.getElementById('confetti');
+  wrap.innerHTML = '';
+  const colors = ['#f5c400','#e8001a','#00e5ff','#aa44ff','#00cc44','#ffffff'];
+  for (let i = 0; i < 60; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+    el.style.animationDelay = (Math.random() * 0.8) + 's';
+    el.style.width = el.style.height = (6 + Math.random() * 8) + 'px';
+    wrap.appendChild(el);
+  }
+  setTimeout(() => wrap.innerHTML = '', 4000);
+}
+
+function buildFlagStripe() {
+  const stripe = document.getElementById('flagStripe');
+  for (let i = 0; i < 20; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'flag-cell';
+    stripe.appendChild(cell);
+  }
+}
+
+function renderAll() {
+  renderLeaderboard();
+  if (document.getElementById('page-challenges').classList.contains('active')) renderChallenges();
+  if (document.getElementById('page-admin').classList.contains('active')) renderAdmin();
+}
+
+// Auto-refresh every 5 seconds (picks up changes from other tabs/devices on same page)
+setInterval(() => {
+  state = loadState();
+  renderLeaderboard();
+}, 5000);
+
+// Init
+buildFlagStripe();
+renderLeaderboard();
+</script>
+</body>
+</html>
